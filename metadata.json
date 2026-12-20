@@ -1,0 +1,6 @@
+{
+  "name": "PyWhile",
+  "description": "Python while döngüsünü adım adım görselleştirerek, canlı kod editörü ve 10 interaktif senaryo ile öğrenin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

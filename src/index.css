@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+
+  code, pre, textarea.code-input, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom subtle scrollbars for code editor & console */
+.editor-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.editor-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.55);
+}
+
+/* Python Syntax Highlighting Colors (Light & Dark aware) */
+.py-kw { color: #0284c7; font-weight: 600; }
+.py-builtin { color: #7c3aed; }
+.py-str { color: #059669; }
+.py-num { color: #d97706; }
+.py-comment { color: #64748b; font-style: italic; }
+.py-bool { color: #dc2626; font-weight: 600; }
+.py-op { color: #475569; }
+
+.dark .py-kw { color: #38bdf8; }
+.dark .py-builtin { color: #c084fc; }
+.dark .py-str { color: #34d399; }
+.dark .py-num { color: #fbbf24; }
+.dark .py-comment { color: #64748b; }
+.dark .py-bool { color: #f87171; }
+.dark .py-op { color: #94a3b8; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header, footer, .print-hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .certificate-printable {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
