@@ -24,7 +24,6 @@ export interface ExerciseData {
   hint: string;
   defaultInputs?: string[];
   expectedOutputPreview: string;
-  /** Checks output lines and source code (e.g., verifies while keyword is used) */
   validate: (code: string, output: string, error: string | null) => ExerciseCheck[];
 }
 
@@ -59,10 +58,10 @@ function usesWhile(code: string): ExerciseCheck {
   const ok = /\bwhile\b/.test(cleaned);
   return {
     passed: ok,
-    label: 'while döngüsü kullanımı',
+    label: 'while döngüsü',
     detail: ok
-      ? 'Kodda while döngüsü kullanıldı.'
-      : 'Çözümde en az bir adet while döngüsü bulunmalıdır.',
+      ? 'while döngüsü kullanıldı.'
+      : 'Çözümde while döngüsü kullanmalısınız.',
   };
 }
 
@@ -70,7 +69,7 @@ function noRuntimeError(error: string | null): ExerciseCheck {
   return {
     passed: !error,
     label: 'Hatasız çalışma',
-    detail: !error ? 'Kod hata vermeden tamamlandı.' : `Hata oluştu: ${error}`,
+    detail: !error ? 'Kod hata vermeden çalıştı.' : `Hata: ${error}`,
   };
 }
 
@@ -86,33 +85,26 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 1,
     slug: 'temel-sayac',
-    title: "1'den 5'e Temel Sayaç",
+    title: "1'den 5'e Sayma",
     shortTitle: 'Temel Sayaç',
     difficulty: 'Başlangıç',
-    concept: 'Sayaç ve koşul',
+    concept: 'Sayaç',
     readTime: '2 dk',
-    summary:
-      'En temel while yapısıdır: bir başlangıç değişkeni tanımlanır, koşul doğru olduğu sürece gövde çalışır ve her turda sayaç artırılır.',
-    takeaway:
-      'sayac += 1 satırını silerseniz koşul hep True kalır ve sonsuz döngü oluşur.',
+    summary: 'Koşul doğru olduğu sürece kod tekrar eder ve her turda sayaç 1 artar.',
+    takeaway: 'sayac += 1 satırını unutursanız döngü durmaz.',
     code: `sayac = 1
 
 while sayac <= 5:
     print("Adım:", sayac)
     sayac += 1
 
-print("Döngü bitti! Son sayaç:", sayac)`,
+print("Bitti!")`,
     exercise: {
       title: 'Çift Sayıları Yazdır',
-      prompt:
-        "while döngüsü kullanarak 2'den başlayıp 10'a kadar (10 dahil) çift sayıları alt alta yazdırın.",
-      requirements: [
-        'while döngüsü kullanın',
-        'Sırasıyla 2, 4, 6, 8, 10 sayılarını yazdırın',
-      ],
+      prompt: "2'den başlayıp 10'a kadar (10 dahil) çift sayıları yazdırın.",
+      requirements: ['while kullanın', '2, 4, 6, 8, 10 yazdırın'],
       starterCode: `sayi = 2
 
-# Koşulu ve güncelleme adımını tamamlayın
 while sayi <= 10:
     print(sayi)
     # sayi değişkenini 2 artırın
@@ -122,7 +114,7 @@ while sayi <= 10:
 while sayi <= 10:
     print(sayi)
     sayi += 2`,
-      hint: 'Her turda print(sayi) sonrasında sayi += 2 yazarak ikişer ikişer artırabilirsiniz.',
+      hint: 'Her turda ekrana yazdırdıktan sonra sayıyı ikişer büyütecek bir artırma işlemi ekleyin.',
       expectedOutputPreview: '2\n4\n6\n8\n10',
       validate: (code, output, error) => {
         const lines = normalizeLines(output);
@@ -133,9 +125,9 @@ while sayi <= 10:
           usesWhile(code),
           {
             passed: match,
-            label: 'Beklenen çıktı',
+            label: 'Çıktı kontrolü',
             detail: match
-              ? 'Tüm çift sayılar (2, 4, 6, 8, 10) doğru sırada yazdırıldı.'
+              ? '2, 4, 6, 8, 10 doğru yazdırıldı.'
               : `Beklenen: 2, 4, 6, 8, 10 — Bulunan: ${lines.join(', ') || '(boş)'}`,
           },
         ];
@@ -145,62 +137,54 @@ while sayi <= 10:
   {
     id: 2,
     slug: 'geri-sayim',
-    title: 'Geri Sayım ve Fırlatma',
+    title: 'Geri Sayım',
     shortTitle: 'Geri Sayım',
     difficulty: 'Başlangıç',
-    concept: 'Azaltma adımı',
+    concept: 'Azaltma',
     readTime: '2 dk',
-    summary:
-      'Sayaç yalnızca artırılmak zorunda değildir. Başlangıçtan geriye doğru sayarak kalan süreyi takip etmek için azaltma (-=) kullanılır.',
-    takeaway:
-      'Döngü bittikten sonraki kodlar (girintisiz satırlar) yalnızca koşul False olduğunda çalışır.',
+    summary: 'Sayaç her turda 1 azaltılarak geriye doğru sayım yapılır.',
+    takeaway: 'Döngü bitince girintisiz satırlar çalışır.',
     code: `kalan = 5
 
 while kalan > 0:
-    print("Fırlatmaya kalan saniye:", kalan)
+    print("Kalan:", kalan)
     kalan -= 1
 
-print("Ateşleme gerçekleşti!")`,
+print("Başladı!")`,
     exercise: {
-      title: '10’dan Geriye Sayım',
-      prompt:
-        'while döngüsü ile 10’dan 1’e kadar (1 dahil) geriye sayıp ekrana yazdırın, döngü bitince "Başladı!" yazdırın.',
-      requirements: [
-        'while döngüsü kullanın',
-        '10, 9, 8, ..., 1 sayılarını yazdırın',
-        'Son satırda "Başladı!" yazdırın',
-      ],
-      starterCode: `sure = 10
+      title: "5'ten Geriye Say",
+      prompt: "5'ten 1'e kadar geri sayıp yazdırın. Döngü bitince \"Başladı!\" yazdırın.",
+      requirements: ['while kullanın', '5, 4, 3, 2, 1 ve sonra "Başladı!" yazdırın'],
+      starterCode: `sure = 5
 
-# 10'dan 1'e geri sayın
 while sure >= 1:
     print(sure)
     sure -= 1
 
-# Döngü sonrası mesajı ekleyin
+# Döngü bitince "Başladı!" yazdırın
 `,
-      solutionCode: `sure = 10
+      solutionCode: `sure = 5
 
 while sure >= 1:
     print(sure)
     sure -= 1
 
 print("Başladı!")`,
-      hint: 'Döngü bloğunun dışına (sola yaslı şekilde) print("Başladı!") satırını ekleyin.',
-      expectedOutputPreview: '10\n9\n8\n...\n1\nBaşladı!',
+      hint: 'Döngü bittikten sonra bir kez çalışması için yazdırma komutunu girinti olmadan döngünün dışına ekleyin.',
+      expectedOutputPreview: '5\n4\n3\n2\n1\nBaşladı!',
       validate: (code, output, error) => {
         const lines = normalizeLines(output);
-        const expected = ['10', '9', '8', '7', '6', '5', '4', '3', '2', '1', 'Başladı!'];
+        const expected = ['5', '4', '3', '2', '1', 'Başladı!'];
         const match = JSON.stringify(lines) === JSON.stringify(expected);
         return [
           noRuntimeError(error),
           usesWhile(code),
           {
             passed: match,
-            label: 'Geri sayım ve bitiş mesajı',
+            label: 'Çıktı kontrolü',
             detail: match
-              ? '10’dan 1’e geri sayım ve "Başladı!" mesajı doğru.'
-              : `11 satır bekleniyordu (10..1 ve Başladı!), bulunan: ${lines.length} satır.`,
+              ? 'Geri sayım ve "Başladı!" mesajı doğru.'
+              : `Beklenen: 5, 4, 3, 2, 1, Başladı! — Bulunan: ${lines.join(', ') || '(boş)'}`,
           },
         ];
       },
@@ -208,66 +192,57 @@ print("Başladı!")`,
   },
   {
     id: 3,
-    slug: 'toplam-ortalama',
-    title: 'Toplam ve Ortalama Hesaplayıcı',
-    shortTitle: 'Toplam & Ortalama',
+    slug: 'toplam-hesabi',
+    title: 'Sayıların Toplamı',
+    shortTitle: 'Toplam Hesabı',
     difficulty: 'Başlangıç',
-    concept: 'Biriktirici değişken',
-    readTime: '3 dk',
-    summary:
-      'Döngü dışında 0 olarak başlatılan bir biriktirici (toplam) değişkeniyle her adımda değerleri toplayabilir, döngü sonunda ortalamayı hesaplayabilirsiniz.',
-    takeaway:
-      'toplam = 0 başlangıcını while bloğunun içine yazarsanız her turda toplam sıfırlanır.',
-    code: `adet = 5
-sayi = 1
+    concept: 'Toplam değişkeni',
+    readTime: '2 dk',
+    summary: 'Döngü dışında 0 olarak başlatılan toplam değişkenine her turda sayı eklenir.',
+    takeaway: 'toplam = 0 her zaman while satırından önce yazılır.',
+    code: `sayi = 1
 toplam = 0
 
-while sayi <= adet:
+while sayi <= 5:
     toplam += sayi
-    print("Sayı:", sayi, "| Ara toplam:", toplam)
+    print("Sayı:", sayi, "| Toplam:", toplam)
     sayi += 1
 
-ortalama = toplam / adet
-print("Toplam:", toplam)
-print("Ortalama:", ortalama)`,
+print("Sonuç:", toplam)`,
     exercise: {
-      title: "1'den 100'e Toplam",
-      prompt:
-        "while döngüsü kullanarak 1'den 100'e kadar (100 dahil) tüm tam sayıların toplamını hesaplayın ve yalnızca sonucu (5050) yazdırın.",
-      requirements: [
-        'while döngüsü kullanın',
-        'toplam değişkeni ile biriktirme yapın',
-        'Çıktıda 5050 değerini yazdırın',
-      ],
+      title: "1'den 5'e Toplam",
+      prompt: "1'den 5'e kadar olan sayıların toplamını (15) bulup yazdırın.",
+      requirements: ['while kullanın', 'Çıktıda 15 yazdırın'],
       starterCode: `sayi = 1
 toplam = 0
 
-# while döngüsü ile 1..100 arası sayıları toplayın
-
+while sayi <= 5:
+    # toplam değişkenine sayi ekleyin
+    sayi += 1
 
 print(toplam)`,
       solutionCode: `sayi = 1
 toplam = 0
 
-while sayi <= 100:
+while sayi <= 5:
     toplam += sayi
     sayi += 1
 
 print(toplam)`,
-      hint: 'while sayi <= 100: bloğu içinde toplam += sayi ve sayi += 1 satırlarını yazın.',
-      expectedOutputPreview: '5050',
+      hint: 'Sayı bir artırılmadan önce o anki değerini biriktirme değişkenine eklemeyi düşünün. (+= operatörünü kullanabilirsiniz.)',
+      expectedOutputPreview: '15',
       validate: (code, output, error) => {
         const lines = normalizeLines(output);
-        const has5050 = lines.some((l) => l.includes('5050'));
+        const ok = lines.some((l) => l.includes('15'));
         return [
           noRuntimeError(error),
           usesWhile(code),
           {
-            passed: has5050,
-            label: 'Doğru toplam (5050)',
-            detail: has5050
-              ? '1’den 100’e kadar olan sayıların toplamı 5050 doğru bulundu.'
-              : `Çıktıda 5050 bekleniyordu — Bulunan: ${lines.join(' | ') || '(boş)'}`,
+            passed: ok,
+            label: 'Doğru toplam (15)',
+            detail: ok
+              ? 'Toplam 15 olarak doğru hesaplandı.'
+              : `Çıktıda 15 bekleniyordu — Bulunan: ${lines.join(', ') || '(boş)'}`,
           },
         ];
       },
@@ -276,79 +251,68 @@ print(toplam)`,
   {
     id: 4,
     slug: 'sifre-kontrol',
-    title: 'Şifre Kontrolü ve Hak Sınırı',
+    title: 'Şifre Kontrolü',
     shortTitle: 'Şifre Kontrolü',
     difficulty: 'Orta',
-    concept: 'break & while-else',
-    readTime: '3 dk',
-    summary:
-      'Kullanıcıya belirli sayıda deneme hakkı tanıyıp doğru girişte break ile çıkmak ve tüm haklar biterse else bloğunu çalıştırmak gerçek dünyada çok yaygındır.',
-    takeaway:
-      'while...else yapısında else bloğu yalnızca döngü break olmadan sona ererse çalışır.',
-    code: `dogru_sifre = "kodla2026"
+    concept: 'break',
+    readTime: '2 dk',
+    summary: 'Doğru şifre girildiğinde break komutu döngüyü hemen durdurur.',
+    takeaway: 'while...else yapısında else, break çalışmazsa devreye girer.',
+    code: `dogru_sifre = "kodla"
 hak = 3
 
 while hak > 0:
     girilen = input("Şifre: ")
     if girilen == dogru_sifre:
-        print("Giriş başarılı! Hoş geldiniz.")
+        print("Giriş başarılı!")
         break
     hak -= 1
-    print("Hatalı şifre. Kalan hak:", hak)
+    print("Hatalı. Kalan hak:", hak)
 else:
-    print("Hesabınız geçici olarak kilitlendi.")`,
-    defaultInputs: ['1234', 'python', 'kodla2026'],
-    inputHelp: 'Her satır bir input() çağrısına sırayla gönderilir. Yanlış şifreleri deneyip kilitlenmeyi gözlemleyebilirsiniz.',
+    print("Haklar bitti.")`,
+    defaultInputs: ['1111', 'kodla'],
+    inputHelp: 'Her satır sırayla input() olarak okunur.',
     exercise: {
-      title: '3 Haklı Şifre Doğrulama',
-      prompt:
-        'Doğru şifre "python123" olacak şekilde 3 deneme hakkı veren bir while döngüsü yazın. Doğruysa "Başarılı" yazdırıp break ile çıkın, tüm haklar biterse "Kilitlendi" yazdırın.',
-      requirements: [
-        'while döngüsü ve input() kullanın',
-        'Doğru girişte "Başarılı" yazdırıp break ile çıkın',
-        'Test girdileriyle çıktıyı doğrulayın',
-      ],
-      starterCode: `dogru = "python123"
+      title: 'Doğru Şifreyi Yakala',
+      prompt: 'Girilen şifre "1234" ise "Doğru" yazdırıp break ile döngüden çıkın.',
+      requirements: ['while ve break kullanın', '"Doğru" yazdırın'],
+      starterCode: `dogru = "1234"
 hak = 3
 
 while hak > 0:
     tahmin = input("Şifre: ")
-    # Kontrolü ve break ifadesini ekleyin
+    # tahmin dogru ise "Doğru" yazdırıp break ile çıkın
     hak -= 1
 `,
-      solutionCode: `dogru = "python123"
+      solutionCode: `dogru = "1234"
 hak = 3
 
 while hak > 0:
     tahmin = input("Şifre: ")
     if tahmin == dogru:
-        print("Başarılı")
+        print("Doğru")
         break
-    hak -= 1
-else:
-    print("Kilitlendi")`,
-      hint: 'if tahmin == dogru: altında print("Başarılı") ve break kullanın; while hizasında else: print("Kilitlendi") ekleyin.',
-      defaultInputs: ['deneme1', 'python123'],
-      expectedOutputPreview: 'Şifre: deneme1\nŞifre: python123\nBaşarılı',
+    hak -= 1`,
+      hint: 'Girilen tahminin doğru şifreye eşit olup olmadığını kontrol eden bir koşul kurun. Eşitse mesaj yazdırıp döngüyü sonlandırın.',
+      defaultInputs: ['0000', '1234'],
+      expectedOutputPreview: 'Şifre: 0000\nŞifre: 1234\nDoğru',
       validate: (code, output, error) => {
-        const hasSuccess = output.includes('Başarılı');
-        const usesBreak = /\bbreak\b/.test(code);
+        const hasBreak = /\bbreak\b/.test(code);
+        const hasOk = output.includes('Doğru');
         return [
           noRuntimeError(error),
           usesWhile(code),
           {
-            passed: usesBreak,
+            passed: hasBreak,
             label: 'break kullanımı',
-            detail: usesBreak
-              ? 'Doğru şifrede döngüden çıkmak için break kullanıldı.'
-              : 'Doğru şifre girildiğinde döngüyü sonlandırmak için break ekleyin.',
+            detail: hasBreak ? 'break kullanıldı.' : 'Döngüden çıkmak için break ekleyin.',
           },
           {
-            passed: hasSuccess,
-            label: 'Doğrulama çıktısı',
-            detail: hasSuccess
-              ? 'Doğru girdi ("python123") ile "Başarılı" çıktısı üretildi.'
-              : 'Verilen test girdilerinde "Başarılı" mesajı görülmedi.',
+            passed: hasOk,
+            label: 'Çıktı kontrolü',
+            detail: hasOk
+              ? '"Doğru" çıktısı üretildi.'
+              : 'Çıktıda "Doğru" yazısı görülmedi.',
           },
         ];
       },
@@ -360,67 +324,54 @@ else:
     title: 'Sayı Tahmin Oyunu',
     shortTitle: 'Sayı Tahmin',
     difficulty: 'Orta',
-    concept: 'while True & break',
-    readTime: '3 dk',
-    summary:
-      'Kaç tahmin yapılacağı önceden belli olmadığında while True ile sonsuz görünen bir döngü başlatılır ve hedef bulunduğunda break ile güvenli şekilde sonlandırılır.',
-    takeaway:
-      'while True kullanırken gövdede mutlaka ulaşılabilir bir break koşulu bulunmalıdır.',
-    code: `gizli = 42
-deneme = 0
+    concept: 'while True',
+    readTime: '2 dk',
+    summary: 'Kaç deneme yapılacağı belli değilken while True ve break birlikte kullanılır.',
+    takeaway: 'while True içinde mutlaka bir break olmalıdır.',
+    code: `gizli = 7
 
 while True:
-    tahmin = int(input("Tahmininiz: "))
-    deneme += 1
-
+    tahmin = int(input("Tahmin: "))
     if tahmin < gizli:
-        print("Daha büyük bir sayı girin.")
+        print("Daha büyük girin")
     elif tahmin > gizli:
-        print("Daha küçük bir sayı girin.")
+        print("Daha küçük girin")
     else:
-        print("Tebrikler! Deneme sayısı:", deneme)
+        print("Bildiniz!")
         break`,
-    defaultInputs: ['25', '60', '40', '42'],
-    inputHelp: 'Oyuncunun sırayla yaptığı tahminler. Son satırdaki 42 gizli sayıya eşittir.',
+    defaultInputs: ['3', '9', '7'],
+    inputHelp: 'Tahmin sırası. 7 girilince oyun biter.',
     exercise: {
-      title: 'Tahmin Sayacı',
-      prompt:
-        'Gizli sayı 42 olacak şekilde while True döngüsü kurun. Kullanıcı 42 girene kadar input() ile tahmin okuyun, kaçıncı denemede bulunduğunu "Bulundu: X" biçiminde yazdırın.',
-      requirements: [
-        'while True (veya while) döngüsü kullanın',
-        'Gizli sayı 42 bulunduğunda deneme sayısını "Bulundu: 3" formatında yazdırın',
-      ],
-      starterCode: `gizli = 42
-deneme = 0
+      title: 'Gizli Sayıyı Bul',
+      prompt: 'Gizli sayı 7 girilene kadar tahmin alın. 7 girildiğinde "Bulundu" yazdırıp çıkın.',
+      requirements: ['while True ve break kullanın', '7 girilince "Bulundu" yazdırın'],
+      starterCode: `gizli = 7
 
 while True:
     tahmin = int(input("Tahmin: "))
-    deneme += 1
-    # tahmin gizli sayıya eşitse yazdırıp break ile çıkın
+    # tahmin gizli sayıya eşitse "Bulundu" yazdırıp break ekleyin
 `,
-      solutionCode: `gizli = 42
-deneme = 0
+      solutionCode: `gizli = 7
 
 while True:
     tahmin = int(input("Tahmin: "))
-    deneme += 1
     if tahmin == gizli:
-        print("Bulundu:", deneme)
+        print("Bulundu")
         break`,
-      hint: 'if tahmin == gizli: bloğunda print("Bulundu:", deneme) ve break yazmanız yeterlidir.',
-      defaultInputs: ['10', '55', '42'],
-      expectedOutputPreview: 'Tahmin: 10\nTahmin: 55\nTahmin: 42\nBulundu: 3',
+      hint: 'Kullanıcının tahmini ile gizli sayıyı karşılaştırın. Eşitlik sağlandığında sonucu ekrana yazdırıp sonsuz döngüden çıkış yapın.',
+      defaultInputs: ['2', '5', '7'],
+      expectedOutputPreview: 'Tahmin: 2\nTahmin: 5\nTahmin: 7\nBulundu',
       validate: (code, output, error) => {
-        const ok = output.includes('Bulundu: 3');
+        const ok = output.includes('Bulundu');
         return [
           noRuntimeError(error),
           usesWhile(code),
           {
             passed: ok,
-            label: 'Doğru deneme sayısı',
+            label: 'Çıktı kontrolü',
             detail: ok
-              ? 'Gizli sayı 3. denemede bulundu ve "Bulundu: 3" yazdırıldı.'
-              : 'Test girdileri (10, 55, 42) için çıktıda "Bulundu: 3" bekleniyor.',
+              ? 'Gizli sayı 7 bulunduğunda "Bulundu" yazdırıldı.'
+              : 'Çıktıda "Bulundu" yazısı bekleniyor.',
           },
         ];
       },
@@ -429,46 +380,40 @@ while True:
   {
     id: 6,
     slug: 'if-ile-filtreleme',
-    title: 'Koşul (if) ile Çift Sayıları Seçme',
-    shortTitle: 'Koşullu Filtreleme',
+    title: 'while İçinde if Kullanımı',
+    shortTitle: 'Koşullu Seçim',
     difficulty: 'Orta',
-    concept: 'while içinde if',
-    readTime: '3 dk',
-    summary:
-      'while döngüsünün içine if koşulu yerleştirerek yalnızca istediğiniz şartı sağlayan sayıları işleyebilir veya yazdırabilirsiniz.',
-    takeaway:
-      'sayi += 1 satırını if bloğunun dışına (while hizasına) yazmalısınız; yoksa koşul sağlanmayan ilk sayıda döngü takılır.',
+    concept: 'while + if',
+    readTime: '2 dk',
+    summary: 'while döngüsünde if kullanarak sadece şartı sağlayan sayıları yazdırabiliriz.',
+    takeaway: 'sayi += 1 her zaman if bloğunun dışında olmalıdır.',
     code: `sayi = 1
 
 while sayi <= 10:
     if sayi % 2 == 0:
-        print("Çift sayı:", sayi)
+        print("Çift:", sayi)
     sayi += 1`,
     exercise: {
-      title: "3'ün Katı Olmayan Sayılar",
-      prompt:
-        "1'den 12'ye kadar (12 dahil) sayıları while döngüsüyle dolaşın; 3'ün katı olmayan sayıları if koşuluyla seçip alt alta yazdırın.",
-      requirements: [
-        'while ve if ifadelerini kullanın',
-        '3, 6, 9, 12 dışındaki sayıları yazdırın',
-      ],
+      title: 'Tek Sayıları Yazdır',
+      prompt: "1'den 9'a kadar (9 dahil) tek sayıları yazdırın.",
+      requirements: ['while ve if kullanın', '1, 3, 5, 7, 9 yazdırın'],
       starterCode: `sayi = 1
 
-while sayi <= 12:
-    # 3'ün katı değilse yazdırın
+while sayi <= 9:
+    # sayi tek ise yazdırın (sayi % 2 == 1)
     sayi += 1
 `,
       solutionCode: `sayi = 1
 
-while sayi <= 12:
-    if sayi % 3 != 0:
+while sayi <= 9:
+    if sayi % 2 == 1:
         print(sayi)
     sayi += 1`,
-      hint: 'if sayi % 3 != 0: bloğunun içinde print(sayi) yazın; sayi += 1 satırını dışarıda tutun.',
-      expectedOutputPreview: '1\n2\n4\n5\n7\n8\n10\n11',
+      hint: 'Bir sayının tek olduğunu anlamak için 2 ile bölümünden kalana (%) bakabilirsiniz. Sadece bu koşul sağlandığında sayıyı yazdırın.',
+      expectedOutputPreview: '1\n3\n5\n7\n9',
       validate: (code, output, error) => {
         const lines = normalizeLines(output);
-        const expected = ['1', '2', '4', '5', '7', '8', '10', '11'];
+        const expected = ['1', '3', '5', '7', '9'];
         const hasIf = /\bif\b/.test(code);
         const match = JSON.stringify(lines) === JSON.stringify(expected);
         return [
@@ -476,17 +421,15 @@ while sayi <= 12:
           usesWhile(code),
           {
             passed: hasIf,
-            label: 'if koşulu kullanımı',
-            detail: hasIf
-              ? 'Filtreleme için if koşulu kullanıldı.'
-              : '3’ün katlarını ayırmak için if koşulu kullanın.',
+            label: 'if kullanımı',
+            detail: hasIf ? 'if koşulu kullanıldı.' : 'Tek sayıları seçmek için if kullanın.',
           },
           {
             passed: match,
-            label: 'Filtrelenmiş çıktı',
+            label: 'Çıktı kontrolü',
             detail: match
-              ? '1, 2, 4, 5, 7, 8, 10, 11 sayıları doğru yazdırıldı.'
-              : `Beklenen: ${expected.join(', ')} — Bulunan: ${lines.join(', ') || '(boş)'}`,
+              ? '1, 3, 5, 7, 9 doğru yazdırıldı.'
+              : `Beklenen: 1, 3, 5, 7, 9 — Bulunan: ${lines.join(', ') || '(boş)'}`,
           },
         ];
       },
@@ -494,73 +437,57 @@ while sayi <= 12:
   },
   {
     id: 7,
-    slug: 'rakamlar-toplami',
-    title: 'Rakamların Toplamı (Basamak Parçalama)',
-    shortTitle: 'Rakamlar Toplamı',
+    slug: 'basamak-sayma',
+    title: 'Basamak Sayma',
+    shortTitle: 'Basamak Sayma',
     difficulty: 'Orta',
-    concept: 'Algoritmik while',
+    concept: 'Tam bölme (//)',
     readTime: '3 dk',
-    summary:
-      'Bir sayının kaç basamaklı olduğunu bilmeden her basamağını ayırmak için while sayi > 0 kalıbı kullanılır. % 10 son rakamı alır, // 10 son rakamı atar.',
-    takeaway:
-      'Tam sayı bölmesi (//) ve mod (%) birlikte while döngüleriyle çok temiz algoritmalar üretir.',
+    summary: 'Sayı her turda 10 ile tam bölünerek (// 10) basamakları tek tek sayılır.',
+    takeaway: 'Sayı 0 olduğunda tüm basamaklar bitmiş demektir.',
     code: `sayi = 4729
-orijinal = sayi
-toplam = 0
 basamak = 0
 
 while sayi > 0:
-    son_rakam = sayi % 10
-    toplam += son_rakam
     basamak += 1
-    print("Rakam:", son_rakam, "| Kalan sayı:", sayi // 10)
+    print("Kalan sayı:", sayi // 10)
     sayi = sayi // 10
 
-print("Sayı:", orijinal)
-print("Basamak sayısı:", basamak)
-print("Rakamlar toplamı:", toplam)`,
+print("Basamak sayısı:", basamak)`,
     exercise: {
-      title: '94827 Sayısını Çözümle',
-      prompt:
-        '94827 sayısının rakamları toplamını (30) ve basamak sayısını (5) while döngüsüyle hesaplayıp ayrı satırlarda yazdırın.',
-      requirements: [
-        'while döngüsü kullanın',
-        'İlk satırda rakam toplamını (30), ikinci satırda basamak sayısını (5) yazdırın',
-      ],
-      starterCode: `sayi = 94827
-toplam = 0
-basamak = 0
-
-# while sayi > 0 döngüsü ile her rakamı işleyin
-
-
-print(toplam)
-print(basamak)`,
-      solutionCode: `sayi = 94827
-toplam = 0
+      title: '1234 Kaç Basamaklı?',
+      prompt: '1234 sayısının basamak sayısını (4) while döngüsüyle bulup yazdırın.',
+      requirements: ['while kullanın', '4 yazdırın'],
+      starterCode: `sayi = 1234
 basamak = 0
 
 while sayi > 0:
-    toplam += sayi % 10
+    basamak += 1
+    # sayi değişkenini 10 ile tam bölün (// 10)
+
+print(basamak)`,
+      solutionCode: `sayi = 1234
+basamak = 0
+
+while sayi > 0:
     basamak += 1
     sayi = sayi // 10
 
-print(toplam)
 print(basamak)`,
-      hint: 'Her turda toplam += sayi % 10, basamak += 1 ve sayi = sayi // 10 işlemlerini uygulayın.',
-      expectedOutputPreview: '30\n5',
+      hint: 'Her turda sayının son basamağını atmak için onu 10 ile tam bölmelisiniz. Sonucu yine aynı değişkene atamayı unutmayın.',
+      expectedOutputPreview: '4',
       validate: (code, output, error) => {
         const lines = normalizeLines(output);
-        const ok = lines.length >= 2 && lines[0].includes('30') && lines[1].includes('5');
+        const ok = lines.some((l) => l === '4' || l.includes('4'));
         return [
           noRuntimeError(error),
           usesWhile(code),
           {
             passed: ok,
-            label: 'Rakam toplamı ve basamak sayısı',
+            label: 'Doğru basamak sayısı (4)',
             detail: ok
-              ? 'Toplam (30) ve basamak sayısı (5) doğru hesaplandı.'
-              : `Beklenen ilk iki satır: 30 ve 5 — Bulunan: ${lines.join(' / ') || '(boş)'}`,
+              ? 'Basamak sayısı 4 doğru bulundu.'
+              : `Beklenen: 4 — Bulunan: ${lines.join(', ') || '(boş)'}`,
           },
         ];
       },
@@ -569,61 +496,56 @@ print(basamak)`,
   {
     id: 8,
     slug: 'fibonacci-dizisi',
-    title: 'Fibonacci Dizisi Üretimi',
-    shortTitle: 'Fibonacci Dizisi',
+    title: 'Fibonacci Sayıları',
+    shortTitle: 'Fibonacci',
     difficulty: 'İleri',
-    concept: 'Geçici değişkenle atama',
-    readTime: '4 dk',
-    summary:
-      'Her sayının kendinden önceki iki sayının toplamı olduğu Fibonacci dizisi, bir sonraki değeri geçici bir değişkende saklayıp değerleri tek tek güncelleyerek üretilir.',
-    takeaway:
-      'Önce sonraki = a + b hesaplanmazsa a = b satırından sonra eski a değeri kaybolur.',
-    code: `limit = 100
-a = 0
+    concept: 'Değer güncelleme',
+    readTime: '3 dk',
+    summary: 'Her yeni sayı kendinden önceki iki sayının toplamıdır. Değişkenler tek tek güncellenir.',
+    takeaway: 'Önce sonraki = a + b hesaplanır, sonra a ve b kaydırılır.',
+    code: `a = 0
 b = 1
 
-print("100'den küçük Fibonacci sayıları:")
-while a < limit:
+while a < 20:
     print(a)
     sonraki = a + b
     a = b
     b = sonraki`,
     exercise: {
-      title: "50'den Küçük Fibonacci Sayıları",
-      prompt:
-        "while döngüsü kullanarak 50'den küçük tüm Fibonacci sayılarını (0'dan başlayarak) alt alta yazdırın.",
-      requirements: [
-        'while döngüsü kullanın',
-        '0, 1, 1, 2, 3, 5, 8, 13, 21, 34 değerlerini yazdırın',
-      ],
+      title: "6'dan Küçük Fibonacci",
+      prompt: "6'dan küçük Fibonacci sayılarını (0, 1, 1, 2, 3, 5) alt alta yazdırın.",
+      requirements: ['while kullanın', '0, 1, 1, 2, 3, 5 yazdırın'],
       starterCode: `a = 0
 b = 1
 
-# a < 50 olduğu sürece a'yı yazdırın ve değişkenleri tek tek güncelleyin
+while a < 6:
+    print(a)
+    sonraki = a + b
+    # a = b ve b = sonraki satırlarını ekleyin
 `,
       solutionCode: `a = 0
 b = 1
 
-while a < 50:
+while a < 6:
     print(a)
     sonraki = a + b
     a = b
     b = sonraki`,
-      hint: 'while a < 50: bloğunda sırasıyla print(a), sonraki = a + b, a = b ve b = sonraki yazın.',
-      expectedOutputPreview: '0\n1\n1\n2\n3\n5\n8\n13\n21\n34',
+      hint: 'Yeni değeri hesapladıktan sonra iki değişkeni birer adım ileri kaydırın: ilk değişken ikinciyi, ikinci değişken ise yeni toplamı almalı.',
+      expectedOutputPreview: '0\n1\n1\n2\n3\n5',
       validate: (code, output, error) => {
         const lines = normalizeLines(output);
-        const expected = ['0', '1', '1', '2', '3', '5', '8', '13', '21', '34'];
+        const expected = ['0', '1', '1', '2', '3', '5'];
         const match = JSON.stringify(lines) === JSON.stringify(expected);
         return [
           noRuntimeError(error),
           usesWhile(code),
           {
             passed: match,
-            label: 'Fibonacci dizisi doğruluğu',
+            label: 'Çıktı kontrolü',
             detail: match
-              ? "50'den küçük 10 Fibonacci sayısı doğru üretildi."
-              : `Beklenen: ${expected.join(', ')} — Bulunan: ${lines.join(', ') || '(boş)'}`,
+              ? 'Fibonacci sayıları doğru yazdırıldı.'
+              : `Beklenen: 0, 1, 1, 2, 3, 5 — Bulunan: ${lines.join(', ') || '(boş)'}`,
           },
         ];
       },
@@ -631,79 +553,63 @@ while a < 50:
   },
   {
     id: 9,
-    slug: 'alisveris-sepeti',
-    title: 'Alışveriş Sepeti ve Bütçe Takibi',
-    shortTitle: 'Alışveriş Sepeti',
+    slug: 'sifira-kadar-topla',
+    title: '0 Girilene Kadar Topla',
+    shortTitle: 'Sıfıra Kadar Topla',
     difficulty: 'İleri',
-    concept: 'Nöbetçi değer (sentinel)',
-    readTime: '4 dk',
-    summary:
-      'Kullanıcının "0" gibi özel bir çıkış değeri girene kadar veri eklemesini sağlayan sepet döngüsü, günlük yazılımlarda sıkça karşımıza çıkar.',
-    takeaway:
-      'if / elif / else dallarıyla negatif veya bütçeyi aşan fiyatları güvenli biçimde ayırabilirsiniz.',
-    code: `butce = 500
-toplam = 0
-adet = 0
+    concept: 'Çıkış değeri',
+    readTime: '3 dk',
+    summary: 'Kullanıcı 0 girene kadar sayılar toplanır. 0 girildiğinde döngü biter.',
+    takeaway: 'break satırını toplamadan önce kontrol edin.',
+    code: `toplam = 0
 
 while True:
-    fiyat = int(input("Ürün fiyatı (Bitirmek için 0): "))
-    if fiyat == 0:
+    sayi = int(input("Sayı (bitirmek için 0): "))
+    if sayi == 0:
         break
-    elif fiyat < 0:
-        print("Geçersiz fiyat atlandı.")
-    elif toplam + fiyat > butce:
-        print("Bütçe aşılıyor:", fiyat, "TL eklenmedi.")
-    else:
-        toplam += fiyat
-        adet += 1
-        print("Eklendi:", adet, ". ürün | Toplam:", toplam, "TL")
+    toplam += sayi
 
-print("Alışveriş tamamlandı:", adet, "ürün,", toplam, "TL")`,
-    defaultInputs: ['120', '-50', '230', '200', '95', '0'],
-    inputHelp: 'Ürün fiyatları (0 girildiğinde sepet kapanır). Negatif -50 ve bütçeyi aşan 200 otomatik filtrelenir.',
+print("Toplam:", toplam)`,
+    defaultInputs: ['10', '20', '30', '0'],
+    inputHelp: '0 girildiğinde toplama işlemi durur.',
     exercise: {
-      title: 'Pozitif Fiyat Toplayıcı',
-      prompt:
-        'Kullanıcı 0 girene kadar input() ile tam sayı fiyatlar okuyun. Sadece pozitif sayıları toplayın (if/elif) ve döngü bitince toplamı yazdırın.',
-      requirements: [
-        'while döngüsü ile 0 görene kadar okuyun',
-        'Negatif değerleri toplamaya dahil etmeyin',
-        'Test girdileri için doğru toplam (450) yazdırılsın',
-      ],
+      title: 'Girilen Sayıları Topla',
+      prompt: 'Kullanıcı 0 girene kadar sayıları toplayın. Sonunda toplamı (60) yazdırın.',
+      requirements: ['while kullanın', '0 girilince break ile çıkın', 'Toplamı (60) yazdırın'],
       starterCode: `toplam = 0
 
 while True:
-    fiyat = int(input("Fiyat: "))
-    # 0 ise break ile çıkın, pozitifse toplayın
-
+    sayi = int(input("Sayı: "))
+    if sayi == 0:
+        break
+    # toplam değişkenine sayi ekleyin
 
 print(toplam)`,
       solutionCode: `toplam = 0
 
 while True:
-    fiyat = int(input("Fiyat: "))
-    if fiyat == 0:
+    sayi = int(input("Sayı: "))
+    if sayi == 0:
         break
-    elif fiyat > 0:
-        toplam += fiyat
+    toplam += sayi
 
 print(toplam)`,
-      hint: 'if fiyat == 0: break yazıp elif fiyat > 0: toplam += fiyat ekleyin.',
-      defaultInputs: ['100', '-20', '250', '100', '0'],
-      expectedOutputPreview: '...\n450',
+      hint: 'Çıkış kontrolü geçildikten sonra (if bloğunun dışında, aynı hizada) girilen sayıyı biriktirme değişkenine ekleyin.',
+      defaultInputs: ['10', '20', '30', '0'],
+      expectedOutputPreview: '...\n60',
       validate: (code, output, error) => {
         const lines = normalizeLines(output);
-        const lastLine = lines[lines.length - 1] || '';
-        const ok = lastLine === '450' || lastLine.includes('450');
+        const last = lines[lines.length - 1] || '';
+        const ok = last.includes('60');
         return [
           noRuntimeError(error),
           usesWhile(code),
           {
             passed: ok,
-            label: 'Doğru sepet toplamı',
+            label: 'Doğru toplam (60)',
             detail: ok
-              ? 'Negatif -20 atlandı ve toplam 450 olarak doğru bulundu.'
-              : `Test girdileri (100, -20, 250, 100, 0) için son satırda 450 bekleniyordu — Bulunan: ${lastLine || '(boş)'}`,
+              ? 'Toplam 60 olarak doğru hesaplandı.'
+              : `Son satırda 60 bekleniyordu — Bulunan: ${last || '(boş)'}`,
           },
         ];
       },
@@ -711,103 +617,64 @@ print(toplam)`,
   },
   {
     id: 10,
-    slug: 'bankamatik-atm',
-    title: 'Bankamatik (ATM) Menü Döngüsü',
-    shortTitle: 'ATM Menüsü',
+    slug: 'para-yatirma',
+    title: 'Basit Kumbara (Bakiye)',
+    shortTitle: 'Kumbara',
     difficulty: 'İleri',
-    concept: 'Durum makinesi (state)',
-    readTime: '4 dk',
-    summary:
-      'Komut tabanlı bir programda bakiye gibi bir durum (state) değişkeni döngü dışında yaşar; kullanıcı çıkış komutunu seçene kadar menü tekrarlanır.',
-    takeaway:
-      'calisiyor = True bayrak (flag) değişkeni, döngüyü kontrol altında tutmanın okunabilir bir yoludur.',
-    code: `bakiye = 1000
-calisiyor = True
+    concept: 'Durum takibi',
+    readTime: '3 dk',
+    summary: 'Başlangıç bakiyesi döngü dışında tutulur ve her yatırmada güncellenir.',
+    takeaway: 'Durum değişkenleri (bakiye gibi) döngü boyunca değerini korur.',
+    code: `bakiye = 100
 
-while calisiyor:
-    islem = input("İşlem (bakiye/yatir/cek/cikis): ")
+while True:
+    tutar = int(input("Eklenecek TL (çıkış 0): "))
+    if tutar == 0:
+        break
+    bakiye += tutar
+    print("Yeni bakiye:", bakiye, "TL")
 
-    if islem == "bakiye":
-        print("Güncel bakiye:", bakiye, "TL")
-    elif islem == "yatir":
-        tutar = int(input("Yatırılacak tutar: "))
-        if tutar > 0:
-            bakiye += tutar
-            print(tutar, "TL yatırıldı. Yeni bakiye:", bakiye, "TL")
-    elif islem == "cek":
-        tutar = int(input("Çekilecek tutar: "))
-        if tutar > bakiye:
-            print("Yetersiz bakiye!")
-        elif tutar > 0:
-            bakiye -= tutar
-            print(tutar, "TL çekildi. Yeni bakiye:", bakiye, "TL")
-    elif islem == "cikis":
-        print("İyi günler dileriz!")
-        calisiyor = False
-    else:
-        print("Tanımsız işlem.")`,
-    defaultInputs: ['bakiye', 'yatir', '500', 'cek', '2000', 'cek', '350', 'cikis'],
-    inputHelp: 'ATM komut sırası: bakiye kontrolü, 500 TL yatırma, yetersiz bakiye testi, 350 TL çekme ve çıkış.',
+print("Son bakiye:", bakiye, "TL")`,
+    defaultInputs: ['50', '25', '0'],
+    inputHelp: 'Yatırılan tutarlar. 0 ile çıkılır.',
     exercise: {
-      title: 'Basit Bakiye Yöneticisi',
-      prompt:
-        'Başlangıç bakiyesi 1000 TL olsun. "cikis" gelene kadar komut okuyun: "yatir" ise sonraki input kadar ekleyin, "cek" ise bakiye yetiyorsa düşüp yetmiyorsa "Yetersiz" yazdırın. Döngü sonunda güncel bakiyeyi yazdırın.',
-      requirements: [
-        'while döngüsü ile "cikis" gelene kadar çalışın',
-        'Yetersiz bakiyeyi reddedip "Yetersiz" yazdırın',
-        'Son satırda kalan bakiyeyi (1200) yazdırın',
-      ],
-      starterCode: `bakiye = 1000
+      title: 'Bakiye Güncelleme',
+      prompt: '100 TL bakiye ile başlayın. 0 girilene kadar girilen tutarları bakiyeye ekleyip son bakiyeyi (175) yazdırın.',
+      requirements: ['while kullanın', 'Son satırda 175 yazdırın'],
+      starterCode: `bakiye = 100
 
 while True:
-    komut = input("Komut: ")
-    if komut == "cikis":
+    tutar = int(input("Tutar: "))
+    if tutar == 0:
         break
-    # "yatir" ve "cek" durumlarını ekleyin
-
+    # bakiye değişkenine tutar ekleyin
 
 print(bakiye)`,
-      solutionCode: `bakiye = 1000
+      solutionCode: `bakiye = 100
 
 while True:
-    komut = input("Komut: ")
-    if komut == "cikis":
+    tutar = int(input("Tutar: "))
+    if tutar == 0:
         break
-    elif komut == "yatir":
-        tutar = int(input("Tutar: "))
-        bakiye += tutar
-    elif komut == "cek":
-        tutar = int(input("Tutar: "))
-        if tutar <= bakiye:
-            bakiye -= tutar
-        else:
-            print("Yetersiz")
+    bakiye += tutar
 
 print(bakiye)`,
-      hint: 'elif komut == "cek": içinde if tutar <= bakiye: bakiye -= tutar else: print("Yetersiz") yazın.',
-      defaultInputs: ['yatir', '500', 'cek', '2000', 'cek', '300', 'cikis'],
-      expectedOutputPreview: '...\nYetersiz\n...\n1200',
+      hint: '0 girilmediğinde, girilen tutarı mevcut bakiyenin üzerine eklemeyi unutmayın. Bu satır if bloğuyla aynı hizada olmalı.',
+      defaultInputs: ['50', '25', '0'],
+      expectedOutputPreview: '...\n175',
       validate: (code, output, error) => {
         const lines = normalizeLines(output);
-        const lastLine = lines[lines.length - 1] || '';
-        const hasInsuff = output.includes('Yetersiz');
-        const has1200 = lastLine.includes('1200');
+        const last = lines[lines.length - 1] || '';
+        const ok = last.includes('175');
         return [
           noRuntimeError(error),
           usesWhile(code),
           {
-            passed: hasInsuff,
-            label: 'Yetersiz bakiye kontrolü',
-            detail: hasInsuff
-              ? '2000 TL çekme isteği engellendi ve "Yetersiz" yazdırıldı.'
-              : 'Yetersiz bakiye durumunda "Yetersiz" mesajı bekleniyor.',
-          },
-          {
-            passed: has1200,
-            label: 'Son bakiye (1200)',
-            detail: has1200
-              ? 'İşlemler sonrası bakiye 1200 olarak doğru hesaplandı.'
-              : `Beklenen son bakiye 1200 — Bulunan: ${lastLine || '(boş)'}`,
+            passed: ok,
+            label: 'Son bakiye (175)',
+            detail: ok
+              ? 'Son bakiye 175 olarak doğru hesaplandı.'
+              : `Son satırda 175 bekleniyordu — Bulunan: ${last || '(boş)'}`,
           },
         ];
       },
@@ -827,7 +694,7 @@ print("Bitti!")`,
   },
   {
     id: 'nested',
-    label: 'İç İçe while (Çarpım)',
+    label: 'İç İçe while',
     code: `i = 1
 while i <= 3:
     j = 1
@@ -849,16 +716,15 @@ while sayi <= 5:
         break
     sayi += 1
 else:
-    print(aranan, "aralıkta bulunamadı.")`,
+    print(aranan, "bulunamadı.")`,
   },
   {
     id: 'infinite-guard',
-    label: 'Sonsuz Döngü Testi',
-    code: `# DİKKAT: sayac güncellenmediği için koruma devreye girer!
+    label: 'Sonsuz Döngü',
+    code: `# sayac güncellenmediği için koruma devreye girer
 sayac = 1
 while sayac <= 5:
     print("Durmuyor:", sayac)
-    # Aşağıdaki yorum satırını açıp tekrar çalıştırın:
     # sayac += 1`,
   },
   {

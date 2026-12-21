@@ -113,7 +113,7 @@ export default function App() {
 
   const navItems: Array<{ id: ActiveTab; label: string }> = [
     { id: 'guide', label: 'Rehber' },
-    { id: 'scenarios', label: 'Senaryolar' },
+    { id: 'scenarios', label: 'Örnekler' },
     { id: 'exercises', label: 'Alıştırmalar' },
     { id: 'editor', label: 'Editör' },
     { id: 'vault', label: 'Şifreler' },
